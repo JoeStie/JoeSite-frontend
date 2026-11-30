@@ -153,6 +153,7 @@ test("导出：产物能被构建直接读取（front matter 合法）", async (
   fs.copyFileSync(path.join(ROOT, "astro.config.mjs"), path.join(projectDir, "astro.config.mjs"));
   fs.copyFileSync(path.join(ROOT, "package.json"), path.join(projectDir, "package.json"));
   fs.cpSync(path.join(ROOT, "scripts"), path.join(projectDir, "scripts"), { recursive: true });
+  fs.cpSync(path.join(ROOT, "integrations"), path.join(projectDir, "integrations"), { recursive: true });
   fs.cpSync(path.join(ROOT, "src"), path.join(projectDir, "src"), { recursive: true });
 
   for (const name of fs.readdirSync(path.join(projectDir, "src", "posts"))) {

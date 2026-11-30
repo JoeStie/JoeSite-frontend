@@ -1,12 +1,14 @@
 ---
 import ThemeToggle from './ThemeToggle.svelte';
+import AuthButton from './AuthButton.svelte';
 
 interface Props {
   pageTitle: string;
   hideHomeBtn: boolean;
+  keepMobileRailVisible?: boolean;
 }
 
-const { pageTitle, hideHomeBtn } = Astro.props;
+const { pageTitle, hideHomeBtn, keepMobileRailVisible = false } = Astro.props;
 ---
 <div id="title_container">
   <div id="top_column">
@@ -23,11 +25,12 @@ const { pageTitle, hideHomeBtn } = Astro.props;
     </h1>
     <div class="top-side right-side">
       <ThemeToggle id="theme-toggle" client:load />
+      <AuthButton id="auth-toggle" client:load />
     </div>
   </div>
   <h2 id="loading_text">—— 正在加载资源 ——</h2>
 </div>
-<div id="mobile_controls">
+<div id="mobile_controls" data-mobile-rail-pinned={keepMobileRailVisible ? '' : undefined}>
   {!hideHomeBtn && (
     <a id="global-home-btn-mobile" class="top-btn cyber-control" href="/" title="返回主页" aria-label="返回主页">
       <span class="home-btn-icon"></span>

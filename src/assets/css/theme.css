@@ -200,13 +200,10 @@ body.character-revealed .portrait-particles span {
     animation-play-state: running;
 }
 
+/* 仅柔光跳过淡入；光点按站主要求始终保持默认漂移，不受系统「减少动态效果」影响。 */
 @media (prefers-reduced-motion: reduce) {
     .portrait-atmosphere::before {
         transition: none;
-    }
-
-    .portrait-particles span {
-        animation: none;
     }
 }
 

@@ -300,7 +300,7 @@ body {
     border: var(--border-width-sm) solid var(--accent-border);
     white-space: nowrap;
     transition: all 0.3s ease;
-    font-family: 'YuanTi';
+    font-family: 'HYPixel';
 }
 
 .blog-item-wrapper:hover .timeline-date {

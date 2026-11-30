@@ -18,6 +18,7 @@ onDomReady(() => {
     var rail = document.getElementById('mobile_controls');
     if (!rail) return;
 
+    var pinned = rail.hasAttribute('data-mobile-rail-pinned');
     var mq = window.matchMedia(MOBILE_QUERY);
 
     /* ---------- 1. 页面级操作并入竖栏 ---------- */
@@ -101,18 +102,20 @@ onDomReady(() => {
         }
     }
 
-    window.addEventListener('scroll', function () {
-        if (!frame) frame = window.requestAnimationFrame(evaluate);
-    }, { passive: true });
+    if (!pinned) {
+        window.addEventListener('scroll', function () {
+            if (!frame) frame = window.requestAnimationFrame(evaluate);
+        }, { passive: true });
 
-    // 竖栏隐藏时，点击右边缘的非交互区域可将其唤出
-    document.addEventListener('click', function (event) {
-        if (!hidden || !mq.matches) return;
-        if (event.clientX < window.innerWidth - EDGE_REVEAL_ZONE) return;
-        var target = event.target instanceof Element ? event.target : null;
-        if (target && target.closest('a, button, input, textarea, select, label, [role="button"]')) return;
-        setHidden(false);
-    });
+        // 竖栏隐藏时，点击右边缘的非交互区域可将其唤出
+        document.addEventListener('click', function (event) {
+            if (!hidden || !mq.matches) return;
+            if (event.clientX < window.innerWidth - EDGE_REVEAL_ZONE) return;
+            var target = event.target instanceof Element ? event.target : null;
+            if (target && target.closest('a, button, input, textarea, select, label, [role="button"]')) return;
+            setHidden(false);
+        });
+    }
 
     // 按钮数量 / 字体变化都会改变竖栏高度，预留量随之更新
     if (window.ResizeObserver) {
@@ -127,5 +130,5 @@ onDomReady(() => {
     }
 
     syncLayout();
-    if (window.scrollY > TOP_SAFE_ZONE) setHidden(true);
+    if (!pinned && window.scrollY > TOP_SAFE_ZONE) setHidden(true);
 });

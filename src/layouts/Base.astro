@@ -18,11 +18,13 @@ interface Props {
   bodyClass?: string;
   hideHomeBtn?: boolean;
   noindex?: boolean;
+  keepMobileRailVisible?: boolean;
 }
 
 const {
   title, description, canonical, ogType = 'website', keywords,
   pageTitle = "JoE's Site", bodyClass, hideHomeBtn = false, noindex = false,
+  keepMobileRailVisible = false,
 } = Astro.props;
 const documentTitle = title || site.title;
 const documentDescription = description || site.description;
@@ -80,7 +82,7 @@ const [horizontal, vertical] = await Promise.all([
     </script>
     <div class="portrait-atmosphere" aria-hidden="true"><div class="portrait-particles"></div></div>
     <LoadingCover />
-    <SiteControls {pageTitle} {hideHomeBtn} />
+    <SiteControls {pageTitle} {hideHomeBtn} {keepMobileRailVisible} />
     <slot />
 
     <script is:inline>
