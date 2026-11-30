@@ -131,6 +131,12 @@ body {
     --top-column-title-height: var(--title-height);
     --top-column-padding: var(--top-column-block-padding) var(--space-base);
     --title-surface-inset: calc(-1 * var(--border-width-sm));
+    --auth-menu-padding: var(--space-xs);
+    --auth-menu-gap: var(--space-2xs);
+    --auth-menu-radius: var(--ui-radius);
+    --auth-menu-item-height: var(--pill-height-sm);
+    --auth-menu-item-padding: var(--space-xs) var(--space-sm);
+    --auth-avatar-size: calc(var(--title-height) - var(--space-sm));
 }
 
 /* 内容窗口：角标与静态扫描线都绘制在内容下方。 */
@@ -319,7 +325,7 @@ body {
     animation: globalTitleFadeIn 0.3s 0.5s forwards;
     z-index: 1001;
     letter-spacing: 3px;
-    font-family: 'YuanTi';
+    font-family: 'HYPixel';
     /* 确保loading_text在cover上面 */
 }
 
@@ -430,6 +436,7 @@ body {
 
 .right-side {
     justify-content: flex-start;
+    gap: var(--space-xs);
     padding-left: var(--space-sm);
 }
 
@@ -555,6 +562,92 @@ body {
     transform: rotate(-90deg);
     -webkit-mask-image: url('../images/button_image/moon.svg');
     mask-image: url('../images/button_image/moon.svg');
+}
+
+/* ===========================
+   全局 GitHub 登录状态按钮
+   =========================== */
+.auth-control {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.auth-btn:disabled {
+    cursor: wait;
+}
+
+.auth-btn-icon {
+    display: inline-block;
+    width: var(--circle-size-xs);
+    height: var(--circle-size-xs);
+    background-color: currentColor;
+    -webkit-mask-image: url('../images/button_image/user.svg');
+    mask-image: url('../images/button_image/user.svg');
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+.auth-btn-avatar {
+    width: var(--auth-avatar-size);
+    height: var(--auth-avatar-size);
+    border-radius: var(--auth-menu-radius);
+    object-fit: cover;
+    display: block;
+}
+
+.auth-btn-initial {
+    font-size: var(--font-size-md);
+    font-weight: bold;
+    line-height: 1;
+}
+
+.auth-menu {
+    position: absolute;
+    top: calc(var(--cover-full) + var(--space-xs));
+    left: var(--cover-zero);
+    z-index: 1005;
+    min-width: calc(var(--panel-height-xs) - var(--space-lg));
+    padding: var(--auth-menu-padding);
+    display: flex;
+    flex-direction: column;
+    gap: var(--auth-menu-gap);
+}
+
+.auth-menu-user {
+    margin: var(--cover-zero);
+    padding: var(--space-2xs) var(--space-xs);
+    font-size: var(--font-size-sm);
+    font-weight: bold;
+    color: var(--text-primary);
+    border-bottom: var(--border-width-sm) solid var(--border-subtle);
+    overflow-wrap: anywhere;
+}
+
+.auth-menu-item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: var(--auth-menu-item-height);
+    width: var(--cover-full);
+    padding: var(--auth-menu-item-padding);
+    border: var(--border-width-sm) solid var(--border-subtle);
+    border-radius: var(--auth-menu-radius);
+    background-color: var(--bg-overlay-inner);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.auth-menu-signout {
+    color: var(--danger-color);
+    border-color: var(--danger-border);
 }
 
 /* 移动端 */

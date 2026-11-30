@@ -5,6 +5,9 @@ dist/
 .tmp-build-*/
 .tmp-import-*/
 
+# 构建期生成的字体子集（全量源文件在 src/assets/fonts/full/）
+src/assets/fonts/*.woff2
+
 # 内容快照与私有导出：只留在限权位置，绝不提交
 database.db
 *.db

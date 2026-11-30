@@ -17,7 +17,9 @@
 
 ## 全部构建产物
 
-`npm run build` 共生成 48 个文件，共 541,280 字节；图床文件单独上传，不在 `dist/` 内。
+`npm run build` 共生成 54 个文件，共 796,270 字节；图床文件单独上传，不在 `dist/` 内。
+
+字体已改为构建期子集化，哈希与体积随站点文本变化，见「字体子集」一节；下表其余条目为上一次记录的快照。
 
 | 文件 | 字节 |
 | --- | ---: |
@@ -38,7 +40,8 @@
 | `dist/_astro/dom-ready.Dtx5ZVyj.js` | 123 |
 | `dist/_astro/favicon.BYe_2SDU.ico` | 4,286 |
 | `dist/_astro/github.CQQYG1r5.svg` | 1,208 |
-| `dist/_astro/GunShi.D2wZVHGJ.woff2` | 6,440 |
+| `dist/_astro/GunShi.6QdtyJa1.woff2` | 91,352 |
+| `dist/_astro/HYPixel.CT6YENdT.woff2` | 47,916 |
 | `dist/_astro/index.astro_astro_type_script_index_0_lang.C-nIsNS1.js` | 682 |
 | `dist/_astro/index.astro_astro_type_script_index_0_lang.CjEdUuda.js` | 906 |
 | `dist/_astro/index.astro_astro_type_script_index_0_lang.DHKKvQJZ.js` | 805 |
@@ -51,12 +54,9 @@
 | `dist/_astro/moon.p7J21kT9.svg` | 1,144 |
 | `dist/_astro/QQ.DqjePYbQ.svg` | 795 |
 | `dist/_astro/sun.CKFKwbCu.svg` | 2,699 |
-| `dist/_astro/Technonomicon.CO_jJ7Oq.woff2` | 1,956 |
 | `dist/_astro/theme.Cbv_Xvns.css` | 7,410 |
 | `dist/_astro/ThemeToggle.izKy2Wyb.js` | 1,292 |
-| `dist/_astro/valorax-lg25v.O_EkQjdk.woff2` | 5,968 |
-| `dist/_astro/yuanti.BjYeo2Ms.woff2` | 9,272 |
-| `dist/_astro/ZhengQingKeLengKu.KvvjcmMS.woff2` | 12,116 |
+| `dist/_astro/ZhengQingKeLengKu.BqPU23j_.woff2` | 95,976 |
 | `dist/blog/6/index.html` | 15,228 |
 | `dist/blog/7/index.html` | 27,375 |
 | `dist/blog/8/index.html` | 25,754 |
@@ -99,11 +99,13 @@ src/assets/css/html-style/interactions.css
 src/assets/css/html-style/oc_introduce.css
 src/assets/css/mobile-adaption.css
 src/assets/css/theme.css
-src/assets/fonts/GunShi.woff2
-src/assets/fonts/Technonomicon.woff2
-src/assets/fonts/valorax-lg25v.woff2
-src/assets/fonts/yuanti.woff2
-src/assets/fonts/ZhengQingKeLengKu.woff2
+src/assets/fonts/fonts.json
+src/assets/fonts/full/HaiPaiQiangDiaoGunShiChaoHeiJian-2.ttf
+src/assets/fonts/full/HYPixel11pxJ-2.ttf
+src/assets/fonts/full/Technonomicon.woff2
+src/assets/fonts/full/valorax-lg25v.woff2
+src/assets/fonts/full/yuanti.woff2
+src/assets/fonts/full/ZhengQingKeLengKuTi-2.ttf
 src/assets/images/avatars/amfysky.png
 src/assets/images/avatars/default_avatar.png
 src/assets/images/avatars/furryyueyue.jpg
@@ -134,3 +136,19 @@ src/assets/js/mobile-rail.js
 src/assets/js/oc_introduce.js
 src/assets/js/particles.js
 ```
+
+## 字体子集
+
+全量字体只作源文件放在 `src/assets/fonts/full/`，不会被打包；`src/assets/fonts/fonts.json` 声明「家族 → 源文件 → 产物」的对应关系。
+
+构建与本地启动时，`integrations/font-subset.mjs` 调用 `scripts/font-subset.mjs` 生成 `src/assets/fonts/<output>.woff2`（已加入 `.gitignore`），`font.css` 只引用这些生成文件：
+
+- 字符集 = `fonts.json` 的 `alwaysInclude` 码位区间 ∪ `src/` 下所有文本文件出现的字符；
+- 源字体里没有的字符会被 HarfBuzz 丢弃，同一份字符集可以喂给全部字体；
+- 子集化同一步内直接编码为 woff2 容器（Brotli 压缩），并默认剥离 TrueType hinting（`fpgm`/`prep`/`cvt ` 不再保留），需要保留时在清单里加 `"keepHinting": true`；
+- 生成物按「源文件内容 + 字符集 + 编码选项」缓存，未变化时跳过，dev 重启几乎零开销；
+- 手动重新生成：`npm run fonts`，加 `--force` 忽略缓存。
+
+当前产物：`GunShi` 1,349.6 KB → 91,352 字节，`LengKu` 3,047.5 KB → 95,976 字节，`HYPixel` 1,654.7 KB → 47,916 字节；三者都以 `full/` 里的全量源文件为输入。`full/` 中 Technonomicon / valorax / yuanti 仅作源文件留存，清单不再引用。同等字符集下与 `pyftsubset --flavor=woff2` 的体积差在 0.1% 以内。
+
+运行时才出现的文本（评论、浏览数等）不在扫描范围内，缺字会回退到系统字体；需要覆盖时把文案放进 `src/`，或把常用字写进 `fonts.json` 的 `extraChars`。

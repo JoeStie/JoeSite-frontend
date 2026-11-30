@@ -1,4 +1,7 @@
-(() => {
+import { onDomReady } from './dom-ready.js';
+import { clearSession, getSession, onAuthChange, signInWithGitHub } from './auth.js';
+
+onDomReady(() => {
   const byId = (id) => document.getElementById(id);
   const form = byId('friend-apply-form');
   const fields = byId('apply-fields');
@@ -9,9 +12,11 @@
   const preview = byId('avatar-preview');
   const editor = byId('avatar-editor');
   const canvas = byId('avatar-crop');
+  if (!form || !canvas) return;
   const context = canvas.getContext('2d');
   const zoomInput = byId('avatar-zoom');
   const reset = byId('avatar-reset');
+  const nameInput = byId('friend-name');
   let githubAvatar = '';
   let image = null;
   let imageLoading = false;
@@ -21,6 +26,8 @@
   let offsetY = 0;
   let pointer = null;
   let applicationId = crypto.randomUUID();
+  let initializedName = false;
+  let submitted = false;
 
   async function request(url, options = {}) {
     const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options });
@@ -32,18 +39,29 @@
     }
     return data;
   }
+  function applySignedInUser(user) {
+    if (!user) {
+      form.hidden = true;
+      login.hidden = false;
+      sessionStatus.textContent = '请先使用 GitHub 登录';
+      return;
+    }
+    githubAvatar = user.image || '';
+    if (!image && githubAvatar) preview.src = githubAvatar;
+    if (!initializedName && !nameInput.value && user.name) {
+      nameInput.value = user.name;
+      initializedName = true;
+    }
+    sessionStatus.textContent = `已使用 GitHub 登录 · ${user.name || 'GitHub 用户'}`;
+    login.hidden = true;
+    if (!submitted) form.hidden = false;
+  }
 
   async function signIn() {
     login.disabled = true;
     sessionStatus.textContent = '正在前往 GitHub 登录…';
     try {
-      const data = await request('/api/auth/sign-in/social', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider: 'github', callbackURL: new URL('/friend_link/apply/', location.origin).href }),
-      });
-      if (!data.url) throw new Error('GitHub 登录未能启动，请重试');
-      location.assign(data.url);
+      await signInWithGitHub('/friend_link/apply/');
     } catch (error) {
       sessionStatus.textContent = error.message;
       login.hidden = false;
@@ -115,7 +133,8 @@
     editor.hidden = true;
     applicationId = crypto.randomUUID();
     reset.hidden = true;
-    preview.src = githubAvatar;
+    if (githubAvatar) preview.src = githubAvatar;
+    else preview.removeAttribute('src');
     byId('apply-submit').disabled = false;
     byId('avatar-source').textContent = '未上传时使用 GitHub 头像。支持 PNG、JPEG、WebP，最大 5 MiB。';
   });
@@ -161,7 +180,7 @@
     try {
       const application = {
         id: applicationId,
-        name: byId('friend-name').value.trim(),
+        name: nameInput.value.trim(),
         url: byId('friend-url').value.trim(),
         avatar: image ? canvas.toDataURL('image/png') : null,
       };
@@ -180,18 +199,27 @@
           body: JSON.stringify(application),
         });
       }
+      submitted = true;
       form.hidden = true;
       result.textContent = `申请已提交，等待站主审核。申请编号 ${data.id}`;
     } catch (error) {
       result.textContent = error.message;
       if (error.status === 401) {
-        form.hidden = true;
-        login.hidden = false;
+        clearSession();
         sessionStatus.textContent = '登录已过期，请重新使用 GitHub 登录';
       }
     } finally {
       fields.disabled = false;
     }
+  });
+
+  onAuthChange((user) => {
+    if (!user) {
+      applySignedInUser(null);
+      return;
+    }
+    if (!githubAvatar && user.image) githubAvatar = user.image;
+    applySignedInUser(user);
   });
 
   (async () => {
@@ -201,19 +229,19 @@
         data = await request('/api/friend-links/session');
       } catch (error) {
         if (error.status !== 404) throw error;
-        const auth = await request('/api/auth/get-session');
-        if (!auth?.user) throw Object.assign(new Error('请先使用 GitHub 登录'), { status: 401 });
-        data = { user: auth.user };
+        const user = await getSession({ force: true });
+        if (!user) throw Object.assign(new Error('请先使用 GitHub 登录'), { status: 401 });
+        data = { user };
       }
-      githubAvatar = data.user.image || '';
-      if (githubAvatar) preview.src = githubAvatar;
-      byId('friend-name').value = data.user.name || '';
-      sessionStatus.textContent = `已使用 GitHub 登录 · ${data.user.name}`;
-      form.hidden = false;
+      applySignedInUser(data.user);
+      getSession().catch(() => {});
     } catch (error) {
       sessionStatus.textContent = error.message;
       login.hidden = false;
-      if (error.status === 401) await signIn();
+      if (error.status === 401) {
+        clearSession();
+        await signIn();
+      }
     }
   })();
-})();
+});

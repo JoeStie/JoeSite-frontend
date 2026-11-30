@@ -39,6 +39,16 @@ const structuredData = {
     <aside class="home-directory" aria-label="探索小站">
       <p class="home-eyebrow">EXPLORE / JOE</p>
       <Nav />
+      <div class="home-auth" data-home-auth>
+        <button type="button" class="home-auth-btn" data-home-auth-action>
+          <span class="home-auth-identity">
+            <img class="home-auth-avatar" data-home-auth-avatar alt="" hidden />
+            <span class="home-auth-label" data-home-auth-label>通过 GitHub 登录</span>
+          </span>
+          <span class="home-auth-action" data-home-auth-hint aria-hidden="true">↗</span>
+        </button>
+        <p class="home-auth-status" data-home-auth-status role="status" aria-live="polite"></p>
+      </div>
     </aside>
 
     <section class="home-intro" aria-labelledby="welcome_message_2">
@@ -67,6 +77,16 @@ const structuredData = {
       <form method="dialog"><button class="home-menu-close cyber-control" aria-label="关闭导航">关闭 ×</button></form>
     </div>
     <Nav />
+    <div class="home-auth" data-home-auth>
+      <button type="button" class="home-auth-btn" data-home-auth-action>
+        <span class="home-auth-identity">
+          <img class="home-auth-avatar" data-home-auth-avatar alt="" hidden />
+          <span class="home-auth-label" data-home-auth-label>通过 GitHub 登录</span>
+        </span>
+        <span class="home-auth-action" data-home-auth-hint aria-hidden="true">↗</span>
+      </button>
+      <p class="home-auth-status" data-home-auth-status role="status" aria-live="polite"></p>
+    </div>
   </dialog>
   <script src="../assets/js/index.js"></script>
 </Base>
