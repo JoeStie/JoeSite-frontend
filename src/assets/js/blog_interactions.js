@@ -1,4 +1,5 @@
 import { onDomReady } from './dom-ready.js';
+import { clearSession, getSession, onAuthChange, signInWithGitHub, signOut } from './auth.js';
 
 onDomReady(() => {
   const byId = (id) => document.getElementById(id);
@@ -44,8 +45,12 @@ onDomReady(() => {
     commentInput.disabled = !signedIn;
     commentInput.placeholder = signedIn ? '' : '通过 GitHub 登录后发表评论';
     submit.textContent = signedIn ? '发送' : '通过GitHub登录';
+    const displayName = user ? user.name || 'GitHub 用户' : '';
     commentUser.hidden = !signedIn;
-    commentUserName.textContent = user ? user.name || 'GitHub 用户' : '';
+    commentUser.disabled = false;
+    commentUserName.textContent = displayName;
+    commentUser.title = signedIn ? `${displayName}（点击注销登录）` : '';
+    commentUser.setAttribute('aria-label', signedIn ? `${displayName}，点击注销登录` : '注销登录');
     commentAvatar.hidden = !user?.image;
     if (user?.image) commentAvatar.src = user.image;
     else commentAvatar.removeAttribute('src');
@@ -100,7 +105,7 @@ onDomReady(() => {
         close();
       } catch (error) {
         if (error.status === 401) {
-          showSession(null);
+          clearSession();
           jumpToComments(submit);
         } else {
           console.error(error);
@@ -136,7 +141,7 @@ onDomReady(() => {
         }));
       } catch (error) {
         if (error.status === 401) {
-          showSession(null);
+          clearSession();
           jumpToComments(submit);
         } else {
           console.error(error);
@@ -344,7 +349,7 @@ onDomReady(() => {
       updateLike(data);
     } catch (error) {
       if (error.status === 401) {
-        showSession(null);
+        clearSession();
         jumpToComments(submit);
       } else {
         console.error(error);
@@ -377,20 +382,14 @@ onDomReady(() => {
       if (!signedIn) {
         const callbackURL = new URL(location.href);
         callbackURL.hash = panel.id;
-        const { url } = await request('/api/auth/sign-in/social', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider: 'github', callbackURL: callbackURL.href }),
-        });
-        if (!url) throw new Error('GitHub 登录未能启动，请重试');
-        location.assign(url);
+        await signInWithGitHub(callbackURL.href);
         return;
       }
       await publishComment(commentInput.value);
       commentForm.reset();
     } catch (error) {
       if (error.status === 401) {
-        showSession(null);
+        clearSession();
       } else {
         console.error(error);
       }
@@ -399,12 +398,26 @@ onDomReady(() => {
     }
   });
 
+  commentUser.addEventListener('click', async () => {
+    if (!signedIn || commentUser.disabled) return;
+    commentUser.disabled = true;
+    try {
+      await signOut();
+    } catch (error) {
+      console.error(error);
+      commentUser.disabled = false;
+    }
+  });
+
+  onAuthChange((user) => {
+    showSession(user);
+  });
+
   loadInteractions().catch((error) => {
     console.error(error);
   }).finally(async () => {
     try {
-      const data = await request('/api/auth/get-session');
-      showSession(data?.user);
+      showSession(await getSession());
     } catch (error) {
       console.error(error);
     } finally {

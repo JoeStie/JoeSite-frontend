@@ -42,9 +42,10 @@ body {
     gap: var(--comment-form-gap);
 }
 
-.comment-actions button { grid-column: 2; }
+.comment-actions [type="submit"] { grid-column: 2; }
 
 .comment-user:not([hidden]) {
+    grid-column: 1;
     display: flex;
     justify-self: start;
     min-width: 0;
@@ -56,6 +57,13 @@ body {
     border-radius: var(--comment-control-radius);
     align-items: center;
     gap: var(--comment-form-gap);
+    text-align: left;
+}
+
+.comment-signout-hint {
+    flex: none;
+    font-size: var(--font-size-xs);
+    color: var(--danger-color);
 }
 
 #commentAvatar, .comment-avatar {

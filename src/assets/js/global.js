@@ -1,7 +1,7 @@
 import { onDomReady } from './dom-ready.js';
 
 // CSS owns the font URLs, including their build hashes. Load the declared families.
-const fontFamilies = ['GunShi', 'YuanTi', 'LengKu', 'valorax', 'Technonomicon'];
+const fontFamilies = ['GunShi', 'HYPixel', 'LengKu'];
 
 function collectResources() {
     const resources = document.fonts?.load

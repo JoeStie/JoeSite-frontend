@@ -29,7 +29,7 @@ async function readBody(request) {
   return JSON.parse(await new Blob(chunks).text());
 }
 
-function validateAvatar(value) {
+export function validateAvatar(value) {
   if (typeof value !== "string" || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) return false;
   const encoded = value.slice("data:image/png;base64,".length);
   if (encoded.length > Math.ceil(MAX_AVATAR_BYTES / 3) * 4) return false;
@@ -46,7 +46,7 @@ function validateAvatar(value) {
     && view.getUint32(16) === 256 && view.getUint32(20) === 256;
 }
 
-function reviewEmail(application) {
+export function reviewEmail(application) {
   const { id, name, url, avatar, githubId, githubName, createdAt } = application;
   const uploaded = avatar.startsWith("data:image/png;base64,");
   const profileUrl = `https://github.com/intent/user?user_id=${githubId}`;
@@ -125,7 +125,7 @@ async function readApplication(request, githubId, githubName, githubAvatar) {
     return { error: json({ error: "请填写有效的 HTTP(S) 网站地址，且不能包含账号密码" }, 400) };
   }
   if (body.avatar != null && !validateAvatar(body.avatar)) return { error: json({ error: "头像需为不超过 512 KiB 的 256×256 PNG 图片" }, 400) };
-  return { id, name, website, avatar: body.avatar ?? githubAvatar, githubId, githubName };
+  return { id, name, url: website.href, website, avatar: body.avatar ?? githubAvatar, githubId, githubName };
 }
 
 async function saveApplication(env, application, userId, createdAt) {
@@ -144,18 +144,22 @@ async function saveApplication(env, application, userId, createdAt) {
   return null;
 }
 
-async function sendReviewEmail(env, application, createdAt) {
+async function sendReviewEmail(env, application, createdAt, persistStatus = true) {
   const claimedAt = createdAt;
   try {
     await env.EMAIL.send(reviewEmail({ ...application, createdAt }));
   } catch (error) {
     console.error("Friend link review email failed", application.id, error.code || error.name);
-    await env.DB.prepare("UPDATE friend_link_applications SET mail_status = 'failed' WHERE id = ? AND mail_attempt_at = ?")
-      .bind(application.id, claimedAt).run().catch(() => {});
-    return json({ error: "审核邮件发送失败，申请已保存，请重试提交" }, 502);
+    if (persistStatus) {
+      await env.DB.prepare("UPDATE friend_link_applications SET mail_status = 'failed' WHERE id = ? AND mail_attempt_at = ?")
+        .bind(application.id, claimedAt).run().catch(() => {});
+    }
+    return json({ error: persistStatus ? "审核邮件发送失败，申请已保存，请重试提交" : "审核邮件发送失败，请重试提交" }, 502);
   }
-  await env.DB.prepare("UPDATE friend_link_applications SET mail_status = 'sent' WHERE id = ? AND mail_attempt_at = ?")
-    .bind(application.id, claimedAt).run().catch((error) => console.error("Friend link mail status update failed", application.id, error.name));
+  if (persistStatus) {
+    await env.DB.prepare("UPDATE friend_link_applications SET mail_status = 'sent' WHERE id = ? AND mail_attempt_at = ?")
+      .bind(application.id, claimedAt).run().catch((error) => console.error("Friend link mail status update failed", application.id, error.name));
+  }
   return json({ id: application.id, status: "pending_review" }, 201);
 }
 
@@ -175,10 +179,10 @@ export async function handleFriendLinkRequest(request, env) {
     const application = await readApplication(request, applicant.githubId, applicant.user.name, applicant.githubAvatar);
     if (application.error) return application.error;
     const createdAt = Date.now();
-    if (notifyRequest) return await sendReviewEmail(env, application, createdAt);
+    if (notifyRequest) return await sendReviewEmail(env, application, createdAt, false);
     const saved = await saveApplication(env, application, applicant.user.id, createdAt);
     if (saved) return saved;
-    return await sendReviewEmail(env, application, createdAt);
+    return await sendReviewEmail(env, application, createdAt, true);
   } catch (error) {
     console.error("Friend link request failed", error.code || error.name);
     return json({ error: "申请服务暂时不可用，请稍后重试" }, 503);

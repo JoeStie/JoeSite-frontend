@@ -6,6 +6,7 @@ body {
     --apply-avatar-size: calc(var(--circle-size-sm) * 2);
     --apply-crop-size: var(--panel-height-xs);
     --apply-page-padding: calc(var(--title-height) + var(--space-md)) var(--space-sm) var(--space-lg);
+    --apply-back-padding: var(--space-xs) var(--space-md);
 }
 
 .friend-apply-page {
@@ -34,6 +35,20 @@ body {
 }
 
 .friend-apply-panel a { color: var(--accent); }
+.friend-apply-panel .apply-back-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--apply-control-height);
+    padding: var(--apply-back-padding);
+    margin-bottom: var(--apply-gap);
+    box-sizing: border-box;
+    border: var(--border-width-sm) solid var(--accent-border);
+    border-radius: var(--apply-radius);
+    background-color: var(--bg-overlay-inner);
+    color: var(--text-primary);
+    text-decoration: none;
+    font: inherit;
+}
 .friend-apply-panel [hidden] { display: none; }
 
 #apply-fields {

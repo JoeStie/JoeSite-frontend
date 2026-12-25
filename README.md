@@ -85,16 +85,7 @@ npm run preview   # 本地预览最近一次构建
 npm test          # 构建、渲染与导出的自动化检查
 ```
 
-`npm run dev` 和 `npm run build` 启动时会按导航、首页文案和页面标题裁剪字体，开发时修改这些文字也会重新生成子集并刷新页面。要启用裁剪，在项目根目录的 `fonts.private.json` 中配置有授权的完整字体路径，例如：
-
-```json
-{
-  "yuanti": "/path/to/上首锐圆体.ttf",
-  "GunShi": "/path/to/HaiPaiQiangDiaoGunShiJian-2.otf"
-}
-```
-
-完整字体留在仓库外，`fonts.private.json` 不入库。把更新后的 `src/assets/fonts/yuanti.woff2` 和 `GunShi.woff2` 与文案一起提交；未配置源字体的环境直接使用这两个子集。`node --test test/fonts.test.mjs` 可检查是否缺少汉字。
+开发和构建时会自动生成字体子集。字体配置和手动生成方法见[字体子集](docs/BUILD-FILES.md#字体子集)。
 
 只用 `dist/` 起一个普通静态服务器也能验证（不启动任何应用进程）：
 

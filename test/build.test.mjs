@@ -16,6 +16,7 @@ function makeFixtureProject(posts) {
   fs.copyFileSync(path.join(ROOT, "astro.config.mjs"), path.join(dir, "astro.config.mjs"));
   fs.copyFileSync(path.join(ROOT, "package.json"), path.join(dir, "package.json"));
   fs.cpSync(path.join(ROOT, "scripts"), path.join(dir, "scripts"), { recursive: true });
+  fs.cpSync(path.join(ROOT, "integrations"), path.join(dir, "integrations"), { recursive: true });
   fs.cpSync(path.join(ROOT, "src"), path.join(dir, "src"), { recursive: true });
 
   // 清掉样例文章，换成 fixture
