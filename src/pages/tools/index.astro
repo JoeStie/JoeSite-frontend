@@ -1,0 +1,23 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolCard from "../../components/ToolCard.astro";
+import site from "../../_data/site.json";
+import tools from "../../_data/tools.json";
+import "../../assets/css/html-style/tools.css";
+import "../../assets/css/mobile-adaption.css";
+import "../../assets/css/theme.css";
+---
+
+<Base
+  title={`实用工具 | ${site.title}`}
+  description="Joe 的实用工具列表，包含我的网盘。"
+  canonical={`${site.url}/tools/`}
+  pageTitle="实用工具"
+  bodyClass="tools-page"
+>
+  <main class="tools-directory">
+    <ul class="tool-list" aria-label="工具列表">
+      {tools.map((tool) => <li><ToolCard {...tool} /></li>)}
+    </ul>
+  </main>
+</Base>

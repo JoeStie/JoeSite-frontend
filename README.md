@@ -15,7 +15,7 @@ Joe 的个人小站。Astro 在发布时把页面生成到 `dist/`，访客可�
 │   ├── assets/            # CSS、浏览器脚本、图片源文件与 WOFF2 字体
 │   ├── layouts/           # 共用页面布局
 │   ├── components/        # Astro 与 Svelte 组件
-│   ├── _data/             # 站点与友链配置
+│   ├── _data/             # 站点、友链与实用工具配置
 │   ├── posts/             # 已发布文章，一篇文章一个文件
 │   ├── oc/                # 档案馆章节，一节一个文件
 │   ├── pages/             # 页面路由、博客分页与详情、RSS、站点地图和 robots.txt
@@ -71,6 +71,8 @@ order: 1
 [{ "name": "悦悦", "url": "https://furryhk.cn/", "avatar": "furryyueyue.webp" }]
 ```
 
+实用工具在 `src/_data/tools.json` 中按展示顺序维护。每项填写 `name`（名称）、`description`（简介）、`icon`（相对 `src/assets/images/` 的网站图标路径）和 `url`（点击卡片打开的地址）。`/tools/` 会为每项生成一张卡片。
+
 ## 本地预览
 
 需要 Node.js 22.23.4 或更高版本。
@@ -82,6 +84,8 @@ npm run build     # 生成 dist/
 npm run preview   # 本地预览最近一次构建
 npm test          # 构建、渲染与导出的自动化检查
 ```
+
+开发和构建时会自动生成字体子集。字体配置和手动生成方法见[字体子集](docs/BUILD-FILES.md#字体子集)。
 
 只用 `dist/` 起一个普通静态服务器也能验证（不启动任何应用进程）：
 

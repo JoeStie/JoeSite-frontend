@@ -19,7 +19,7 @@ export function GET() {
     ...posts.map((post) => entry(post.url, "monthly", "0.8", post.updatedDate || post.createdDate)),
     entry("/oc_introduce/", "monthly", "0.7"),
     entry("/friend_link/", "weekly", "0.6"),
-    entry("/cloud/", "monthly", "0.4"),
+    entry("/tools/", "monthly", "0.5"),
   ];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
