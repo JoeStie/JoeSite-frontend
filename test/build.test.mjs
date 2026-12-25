@@ -186,7 +186,13 @@ test("构建：禁用 JS 的退路样式与真链接都在产物里", (t) => {
   assert.match(home, /href="\/oc_introduce\/"/);
   assert.match(home, /href="\/blog\/"/);
   assert.match(home, /href="\/friend_link\/"/);
-  assert.match(home, /href="\/cloud\/"/);
+  assert.match(home, /href="\/tools\/"/);
+  assert.doesNotMatch(home, /href="\/cloud\/"/);
+
+  const tools = read(dist, "tools/index.html");
+  assert.match(tools, /href="https:\/\/cloud\.furryjoe\.site\/"/);
+  assert.ok(!exists(dist, "cloud/index.html"));
+  assert.doesNotMatch(read(dist, "sitemap.xml"), /\/cloud\//);
 
   const css = [home, ...[...home.matchAll(/href="(\/_astro\/[^"?#]+\.css)"/g)]
     .map(([, href]) => read(dist, href))].join("\n");

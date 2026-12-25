@@ -1,0 +1,77 @@
+body.tools-page {
+    --tools-inset: calc(var(--top-column-title-height) + 2 * var(--top-column-block-padding));
+    --tools-padding: var(--tools-inset) var(--space-base);
+    --tools-height: var(--home-viewport-height);
+    --tool-width: var(--home-menu-width);
+    --tool-gap: var(--space-base);
+    --tool-padding: var(--space-md);
+    --tool-icon-padding: var(--space-xs);
+    --tool-line-height: var(--space-md);
+}
+
+.tools-directory {
+    box-sizing: border-box;
+    min-height: var(--tools-height);
+    padding: var(--tools-padding);
+    display: grid;
+    align-items: center;
+}
+
+.tool-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, min(100%, var(--tool-width))));
+    justify-content: center;
+    gap: var(--tool-gap);
+    list-style: none;
+    margin: var(--cover-zero);
+    padding: var(--cover-zero);
+}
+
+.tool-list li {
+    display: grid;
+}
+
+.tool-card {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--tool-gap);
+    padding: var(--tool-padding);
+    color: var(--text-primary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.tool-card:is(:hover, :focus-visible) {
+    --window-fill: var(--bg-card-hover);
+}
+
+.tool-card img {
+    padding: var(--tool-icon-padding);
+    background-color: var(--accent-bg);
+    object-fit: contain;
+}
+
+.tool-card h2 {
+    margin: var(--cover-zero);
+    font-size: var(--font-size-xl);
+}
+
+.tool-card p {
+    margin: var(--space-2xs) var(--cover-zero) var(--cover-zero);
+    color: var(--text-secondary);
+    font-size: var(--font-size-md);
+    line-height: var(--tool-line-height);
+}
+
+.tool-card span {
+    color: var(--accent);
+    font-size: var(--font-size-xl);
+}
+
+@media (max-width: 768px) {
+    body.tools-page {
+        --tool-padding: var(--space-sm);
+        --tool-gap: var(--space-sm);
+    }
+}
